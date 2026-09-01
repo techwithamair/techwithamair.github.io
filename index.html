@@ -4,7 +4,37 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Shaik Amair Ahmed — Portfolio</title>
-<link rel="icon" type="image/svg+xml" href="favicon-tech.svg"/>
+<!-- Favicons -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="shortcut icon" href="/favicon.ico">
+
+<!-- Search / browser metadata -->
+<meta name="description" content="Shaik Amair Ahmed — Software Engineering & Cybersecurity. Building secure, impactful software.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://shaikamairahmed.com/">
+
+<!-- LinkedIn / Open Graph preview -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shaik Amair Ahmed Portfolio">
+<meta property="og:title" content="Shaik Amair Ahmed | Software Engineering & Cybersecurity">
+<meta property="og:description" content="Building secure, impactful software.">
+<meta property="og:url" content="https://shaikamairahmed.com/">
+<meta property="og:image" content="https://shaikamairahmed.com/linkedin-preview.png">
+<meta property="og:image:secure_url" content="https://shaikamairahmed.com/linkedin-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1536">
+<meta property="og:image:height" content="896">
+<meta property="og:image:alt" content="Shaik Amair Ahmed — Software Engineering & Cybersecurity">
+
+<!-- X / Twitter preview -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shaik Amair Ahmed | Software Engineering & Cybersecurity">
+<meta name="twitter:description" content="Building secure, impactful software.">
+<meta name="twitter:image" content="https://shaikamairahmed.com/linkedin-preview.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
@@ -194,47 +224,10 @@ body.light .announce-bar{background:var(--green)}
   transition:all .3s;
 }
 #navbar.scrolled{background:rgba(8,11,16,.97);box-shadow:0 4px 30px rgba(0,0,0,.4)}
-.nav-logo{
-  font-family:var(--mono);font-size:15px;font-weight:700;color:var(--text);
-  display:inline-flex;align-items:center;gap:10px;
-}
-.nav-logo .logo-word > span{color:var(--green)}
-.logo-mark{
-  width:38px;height:38px;position:relative;display:inline-grid;place-items:center;
-  border-radius:11px;border:1px solid var(--border2);
-  background:linear-gradient(145deg,rgba(0,255,157,.13),rgba(79,142,247,.07));
-  box-shadow:0 0 20px rgba(0,255,157,.08);
-  overflow:hidden;flex-shrink:0;
-  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
-}
-.logo-aa{
-  position:relative;z-index:2;color:var(--green) !important;
-  font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:-1px;
-  animation:logoPulse 2.8s ease-in-out infinite;
-}
-.logo-orbit{
-  position:absolute;width:25px;height:25px;border-radius:50%;
-  border:1px solid rgba(0,255,157,.45);
-  animation:logoSpin 4s linear infinite;
-}
-.logo-orbit::after{
-  content:'';position:absolute;width:5px;height:5px;border-radius:50%;
-  background:var(--green);top:-3px;left:9px;
-  box-shadow:0 0 8px var(--green);
-}
-.nav-logo:hover .logo-mark{
-  transform:translateY(-2px) rotate(-3deg);
-  border-color:var(--green);
-  box-shadow:0 0 24px rgba(0,255,157,.2);
-}
-@keyframes logoSpin{to{transform:rotate(360deg)}}
-@keyframes logoPulse{
-  0%,100%{transform:scale(1);text-shadow:0 0 0 transparent}
-  50%{transform:scale(1.08);text-shadow:0 0 10px rgba(0,255,157,.6)}
-}
-@media (prefers-reduced-motion:reduce){
-  .logo-aa,.logo-orbit{animation:none}
-}
+.nav-logo{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--text);display:inline-flex;align-items:center;gap:10px}
+.nav-logo .nav-wordmark>span{color:var(--green)}
+.saa-mark{display:inline-grid;place-items:center;min-width:42px;height:34px;padding:0 7px;border-radius:9px;border:1px solid var(--border2);background:linear-gradient(135deg,rgba(0,255,157,.12),rgba(79,142,247,.10));color:var(--green)!important;font-size:12px;font-weight:900;letter-spacing:-.8px;box-shadow:0 0 16px rgba(0,255,157,.08);transition:transform .2s,border-color .2s,box-shadow .2s}
+.nav-logo:hover .saa-mark{transform:translateY(-1px);border-color:var(--green);box-shadow:0 0 18px rgba(0,255,157,.18)}
 .nav-links{display:flex;gap:2rem;list-style:none}
 .nav-links a{font-size:13px;font-weight:500;color:var(--text2);transition:color .2s;position:relative}
 .nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:2px;background:var(--green);transform:scaleX(0);transition:transform .2s}
@@ -640,9 +633,8 @@ footer{
 
   /* Nav */
   .nav-logo{font-size:13px}
-  .logo-mark{width:34px;height:34px}
-  .logo-aa{font-size:12px}
-  .logo-word{display:none}
+  .nav-wordmark{display:none}
+  .saa-mark{min-width:40px;height:32px;font-size:11px}
 
   /* Cards & grids */
   .proj-grid{grid-template-columns:1fr;gap:1rem}
@@ -712,12 +704,9 @@ footer{
 <!-- NAV -->
 <nav id="navbar">
   <a href="#hero" class="nav-logo" aria-label="Shaik Amair Ahmed home">
-  <span class="logo-mark" aria-hidden="true">
-    <span class="logo-aa">AA</span>
-    <span class="logo-orbit"></span>
-  </span>
-  <span class="logo-word">shaikamairahmed<span>.com</span></span>
-</a>
+    <span class="saa-mark" aria-hidden="true">SAA</span>
+    <span class="nav-wordmark">shaikamairahmed<span>.com</span></span>
+  </a>
   <ul class="nav-links">
     <li><a href="#projects">Projects</a></li>
     <li><a href="#experience">Experience</a></li>
