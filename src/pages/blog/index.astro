@@ -1,0 +1,116 @@
+---
+import {Rss} from "lucide-react";
+import Layout from "../../components/Layout.astro";
+import Note from "../../components/Note.astro";
+import { notes, path } from "../../lib";
+const posts = await notes();
+---
+
+<Layout title="Engineering Notes">
+  <div class="wrap inner">
+    <a href={path()}>← Home</a>
+    <h1>
+      Engineering <em>notes</em>
+    </h1>
+    {posts.length === 0 ? <p>No articles published yet.</p> : <><p>Short investigations into the code behind my projects.</p>
+    <div class="row tools">
+      <input
+        type="search"
+        placeholder="Search articles and code…"
+        aria-label="Search articles"
+        data-base={path("pagefind/pagefind.js")}
+      />
+      {["category", "tags"].map((key) => (
+        <select aria-label={key}>
+          <option value="">All {key === "tags" ? "tags" : "categories"}</option>
+          {[...new Set(posts.flatMap((p) => p.data[key]))].map((x) => (
+            <option>{x}</option>
+          ))}
+        </select>
+      ))}
+      <a aria-label="RSS feed" title="RSS feed" href={path("rss.xml")}><Rss size={18}/>      </a>
+    </div>
+    <p role="status" id="count"></p>
+    <div class="grid">
+      {posts.map((post) => (
+        <Note post={post} />
+      ))}
+    </div>
+    <div class="row tools">
+      <button class="outline btn" id="prev">
+        Previous
+      </button>
+      <button class="outline btn" id="next">
+        Next
+      </button>
+    </div>
+    <details>
+      <summary>Article archive</summary>
+      {posts.map((p) => (
+        <p>
+          {p.data.date.getUTCFullYear()} ·{" "}
+          <a href={path("blog/" + p.id + "/")}>{p.data.title}</a>
+        </p>
+      ))}
+    </details></>}
+  </div>
+</Layout>
+<script>
+if(document.querySelector("#count")) {
+  const q = document.querySelector("input")!,
+    [cat, tag] = document.querySelectorAll("select"),
+    all = [...document.querySelectorAll<HTMLElement>(".note")],
+    prev = document.querySelector<HTMLButtonElement>("#prev")!,
+    next = document.querySelector<HTMLButtonElement>("#next")!;
+  let page = 0,
+    token = 0,
+    pf: any;
+  async function show(n = 0) {
+    const t = ++token,
+      query = q.value.trim().toLowerCase(),
+      status = document.querySelector("#count")!;
+    let found = all;
+    if (query) {
+      status.textContent = "Searching…";
+      try {
+        const url = q.dataset.base!;
+        pf ??= await import(/* @vite-ignore */ url);
+        const res = await pf.search(query);
+        const urls = await Promise.all(
+          res.results.map(async (r: any) =>
+            new URL((await r.data()).url, location.origin).pathname
+              .split("/")
+              .filter(Boolean)
+              .at(-1),
+          ),
+        );
+        found = all.filter((a) =>
+          urls.includes(
+            a.getAttribute("href")!.split("/").filter(Boolean).at(-1),
+          ),
+        );
+      } catch {
+        found = all.filter((a) => a.textContent!.toLowerCase().includes(query));
+      }
+    }
+    if (t !== token) return;
+    found = found.filter(
+      (a) =>
+        (!cat.value || a.dataset.category === cat.value) &&
+        (!tag.value || a.dataset.tags!.split("|").includes(tag.value)),
+    );
+    page = n;
+    all.forEach((a) => (a.hidden = !found.slice(n * 6, n * 6 + 6).includes(a)));
+    prev.disabled = !n;
+    next.disabled = (n + 1) * 6 >= found.length;
+    prev.hidden = next.hidden = found.length <= 6;
+    status.textContent = found.length
+      ? found.length + " article" + (found.length === 1 ? "" : "s")
+      : "No results. Try another search.";
+  }
+  q.oninput = cat.onchange = tag.onchange = () => show();
+  prev.onclick = () => show(page - 1);
+  next.onclick = () => show(page + 1);
+  show();
+}
+</script>

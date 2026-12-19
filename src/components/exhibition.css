@@ -1,0 +1,333 @@
+.exhibit .filters {
+  margin: 0;
+}
+.exhibit .between {
+  margin-bottom: 20px;
+  gap: 12px;
+}
+.pager,
+.views,
+.choices,
+.directory,
+.expand,
+.artwork span,
+.caption a,
+.views button,
+.stack {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.pager button {
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  padding: 10px;
+  background: var(--surface);
+}
+.pager small {
+  margin-right: 7px;
+  font-size: 14px;
+}
+.pager button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.pager button:enabled:hover {
+  background: var(--soft);
+  border-color: var(--accent);
+}
+.directory {
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.directory button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex: 1 1 175px;
+  text-align: left;
+  font-size: 17px;
+  padding: 12px 0;
+  border-top: 2px solid var(--line);
+  color: var(--sub);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.directory [aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.directory small {
+  color: inherit;
+}
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+.gallery {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+}
+.visual {
+  display: grid;
+  flex: 1;
+  min-height: 300px;
+  overflow: hidden;
+  position: relative;
+}
+.artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.artwork img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease-out;
+}
+.artwork span {
+  position: absolute;
+  left: 20px;
+  bottom: 17px;
+  background: #fff;
+  color: #10382c;
+  font-size: 13px;
+  border-radius: 22px;
+  padding: 8px 14px;
+  box-shadow: 0 2px 10px #0002;
+}
+.artwork:focus-visible {
+  outline-offset: -5px;
+}
+.views {
+  justify-content: center;
+  gap: 16px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.views button {
+  border-bottom: 3px solid transparent;
+  padding: 13px 0 10px;
+  color: var(--sub);
+  font-size: 13px;
+  gap: 5px;
+}
+.views [aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.caption {
+  padding: clamp(22px, 3.2vw, 45px);
+  align-self: center;
+}
+.caption h3 {
+  font-size: clamp(32px, 3.4vw, 51px);
+  margin: 17px 0 10px;
+}
+.caption p {
+  margin: 10px 0 20px;
+}
+.stack {
+  list-style: none;
+  margin: 0 0 27px;
+  padding: 0;
+  gap: 6px;
+}
+.stack li,
+.choices button {
+  font-size: 13px;
+  border-radius: 7px;
+  background: var(--soft);
+  color: var(--accent);
+  padding: 4px 9px;
+  margin: 0;
+}
+.caption .row {
+  font-size: 14px;
+  gap: 16px;
+}
+.caption a {
+  gap: 4px;
+}
+.caption .btn {
+  padding: 11px 15px;
+  gap: 8px;
+}
+.expand {
+  width: 100%;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  padding: 17px 24px;
+}
+.expand svg:last-child {
+  margin-left: auto;
+  width: 18px;
+}
+.expand:hover,
+.expand[aria-expanded="true"] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.technical {
+  overflow: hidden;
+}
+.steps,
+.experiment,
+.shots {
+  padding: 24px;
+  align-self: center;
+  min-width: 0;
+}
+.steps p {
+  margin-bottom: 0;
+}
+.choices {
+  gap: 7px;
+}
+.choices button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 7px 10px;
+}
+.choices button[aria-pressed="true"] {
+  background: #087f5b;
+  color: white;
+  border-color: #087f5b;
+}
+.outline-notes {
+  padding: 0 24px 14px;
+}
+.outline-notes details {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.experiment h4 {
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  margin: 9px 0;
+}
+.experiment p {
+  margin: 6px 0 14px;
+  font-size: 15px;
+}
+.experiment output {
+  display: block;
+  margin-top: 16px;
+  padding: 13px;
+  border-radius: 9px;
+  font-size: 15px;
+  color: var(--accent);
+  background: var(--soft);
+}
+.experiment input {
+  padding: 0;
+  accent-color: var(--accent);
+  display: block;
+  margin-top: 6px;
+}
+.shots img {
+  max-height: 320px;
+  margin: 0 auto 16px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .artwork:hover img,
+  .artwork:focus-visible img {
+    transform: translate(var(--dx, 0), var(--dy, 0)) scale(1.085);
+  }
+  .directory button {
+    transition:
+      flex-grow 0.3s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .directory button:hover {
+    flex-grow: 1.35;
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .visual {
+    animation: reveal 0.34s ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.45;
+      transform: translateY(5px);
+    }
+  }
+}
+@media (max-width: 850px) {
+  .spread {
+    grid-template-columns: 1fr;
+  }
+  .visual {
+    min-height: 0;
+  }
+  .artwork {
+    position: relative;
+    aspect-ratio: 2/1;
+  }
+  .gallery {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .directory {
+    gap: 8px;
+  }
+  .directory button {
+    flex-basis: 130px;
+    gap: 6px;
+    font-size: 15px;
+  }
+  .expand {
+    padding: 15px;
+    font-size: 14px;
+  }
+  .experiment,
+  .steps {
+    padding: 18px;
+  }
+  .caption .row {
+    gap: 14px;
+  }
+  .caption .btn {
+    padding: 10px 11px;
+  }
+  .caption {
+    padding: 20px;
+  }
+  .views {
+    gap: 12px;
+  }
+  .artwork span {
+    bottom: 10px;
+    left: 10px;
+    font-size: 12px;
+  }
+  .pager {
+    margin-left: auto;
+  }
+  .exhibit .filters {
+    gap: 5px;
+  }
+  .exhibit .filters button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+}
+.work-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 30px}
+.type-block{display:flex;gap:12px;padding:18px 0;border-top:1px solid var(--line);align-items:baseline}
+.type-block small{color:var(--accent);font-size:13px}
+.type-block h3{font-size:18px;letter-spacing:-.02em;line-height:1.25}
+.type-block p{font-size:14px;margin:5px 0 0;font-weight:400;line-height:1.45}
+.grouped-work{margin-top:36px}
+@media(max-width:830px){.work-types{grid-template-columns:1fr;gap:0;margin-bottom:14px}.type-block{padding:12px 0}.type-block h3{font-size:16px}.type-block p{margin-top:2px;font-size:13px}}

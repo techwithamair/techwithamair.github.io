@@ -1,0 +1,15 @@
+[
+  {
+    "title": "SOC Analyst",
+    "organization": "Louisiana Tech University",
+    "location": "Ruston, LA",
+    "dates": "Oct 2025 – Present",
+    "details": [
+      "Monitor and triage security alerts across university infrastructure using Splunk Enterprise Security, identifying threats and escalating confirmed incidents with documented evidence packages.",
+      "Enrich IOCs — IPs, domains, and file hashes — using threat intelligence platforms and sandbox analysis to assess threat severity and support accurate FP/TP decisions.",
+      "Automate alert enrichment and case workflows via Splunk SOAR playbooks, reducing manual overhead and maintaining consistent documentation across all incidents.",
+      "Follow structured runbooks and operate within the TekStream MDR framework, adhering to escalation procedures and response SLAs across the full incident lifecycle."
+    ],
+    "tools": ["Splunk ES", "Splunk SOAR", "Confluence", "TekStream MDR"]
+  }
+]

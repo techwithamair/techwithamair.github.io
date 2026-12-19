@@ -1,0 +1,35 @@
+---
+import { cover } from "../gallery";
+import { date, mins, path, projects } from "../lib";
+const { post } = Astro.props,
+  d = post.data;
+const project = d.project && (await projects()).find((x) => x.id === d.project);
+---
+
+<a
+  class="card note"
+  href={path("blog/" + post.id + "/")}
+  data-category={d.category}
+  data-tags={d.tags.join("|")}
+>
+  <img
+    loading="lazy"
+    src={
+      project ? cover(project.id, project.data.art) : path("images/notes.svg")
+    }
+    width="600"
+    height="300"
+    alt=""
+  />
+  <div class="pad">
+    <div class="eyebrow">
+      {d.category} {d.featured ? "· Featured" : ""}
+    </div>
+    <h3>{d.title}</h3>
+    <p>{d.description}</p>
+    <small>
+      {date(d.date)} · {mins(post)} min read
+    </small>
+    <b>Read article →</b>
+  </div>
+</a>

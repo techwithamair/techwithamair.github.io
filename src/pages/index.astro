@@ -1,0 +1,516 @@
+---
+import Layout from "../components/Layout.astro";
+import Work from "../components/Work.jsx";
+import Note from "../components/Note.astro";
+import {
+  ArrowDown,
+  Copy,
+  ArrowUpRight,
+  MapPin,
+  GraduationCap,
+  ShieldCheck,
+  CodeXml,
+  Layers,
+  Database,
+  BookOpen,
+} from "lucide-react";
+import { cover, highlights, imagePath } from "../gallery";
+import { path, projects, notes } from "../lib";
+import p from "../data/profile.json";
+import jobs from "../data/experience.json";
+import certs from "../data/certifications.json";
+import skills from "../data/skills.json";
+import ed from "../data/education.json";
+const work = (await projects()).map(({ data, id, body }, index) => ({
+  ...data,
+  id,
+  number: String(index + 1).padStart(2, "0"),
+  art: cover(id, data.art),
+  screenshots: data.screenshots.map((s) => ({ ...s, file: imagePath(s.file) })),
+  highlights: data.highlights?.length
+    ? data.highlights
+    : highlights(body || "", data.description),
+  page: path("projects/" + id + "/"),
+}));
+const posts = await notes(),
+  levels = ["Proficient", "Intermediate", "Learning"];
+---
+
+<Layout>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>
+          Shaik <em>Amair</em>
+          <br />
+          Ahmed<span>.</span>
+        </h1>
+        <div class="role">
+          Software Engineering <span>·</span> Cybersecurity
+        </div>
+        <p>{p.intro}</p>
+        <div class="row">
+          <a class="btn" href="#projects">
+            Explore my work <ArrowDown size={17} />
+          </a>
+          <a
+            class="btn outline"
+            href={path("resume.pdf")}
+            download
+            data-umami-event="download resume"
+          >
+            Download résumé
+          </a>
+        </div>
+        <div class="row socials">
+          <a href={p.github} data-umami-event="github">
+            GitHub{" "}
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              class="inline"
+            >
+              <path
+                d="M3 13 13 3M4 3h9v9"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+          </a>
+          <a href={p.linkedin}>
+            LinkedIn{" "}
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              class="inline"
+            >
+              <path
+                d="M3 13 13 3M4 3h9v9"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+          </a>
+          <a href="#contact">Contact</a>
+        </div>
+      </div>
+      <figure>
+        <div class="portrait">
+          <img
+            fetchpriority="high"
+            src={path("images/amair.webp")}
+            width="880"
+            height="880"
+            alt="Pixel art of a developer working at a monitor"
+          />
+        </div>
+        <figcaption>
+          <MapPin size={15} /> Ruston, LA <span>Louisiana Tech University</span>
+        </figcaption>
+      </figure>
+    </div>
+    <blockquote class="philosophy">
+      I believe in <em>continuous learning</em>, taking <em>ownership</em> of my
+      work, and approaching complex problems from <em>first principles</em>.
+    </blockquote>
+    <section id="projects">
+      <div class="label">01 / Projects</div>
+      <h2>
+        What I’ve <em>Built</em>
+      </h2>
+      <Work client:visible items={work} />
+      <noscript>
+        {work.map((w) => (
+          <p>
+            <a href={w.page}>{w.title} project description</a>
+          </p>
+        ))}
+      </noscript>
+    </section>
+    <section id="experience">
+      <div class="label">02 / Experience</div>
+      <h2>
+        Professional <em>experience</em>
+      </h2>
+      {jobs.map((j) => (
+        <details class="card pad" open>
+          <summary>
+            <span class="eyebrow">{j.dates}</span>{" "}
+            {/present/i.test(j.dates) && <b class="present">Current</b>}
+            <h3>{j.title}</h3>
+            {j.organization} · {j.location}
+          </summary>
+          <ul>
+            {j.details.map((x) => (
+              <li>{x}</li>
+            ))}
+          </ul>
+          <div class="tools-list">
+            {j.tools.map((t) => (
+              <span>{t}</span>
+            ))}
+          </div>
+        </details>
+      ))}
+    </section>
+    {posts.length > 0 && (<section id="blog">
+      <div class="label">03 / Blog</div>
+      <div class="between">
+        <h2>
+          Engineering <em>notes</em>
+        </h2>
+        <a href={path("blog/")}>View all articles →</a>
+      </div>
+      <div class="grid">
+        {posts.slice(0, 3).map((post) => (
+          <Note post={post} />
+        ))}
+      </div>
+    </section>
+    )}
+<section id="certifications">
+      <div class="label">{posts.length ? '04' : '03'} / Credentials</div>
+      <h2>Certifications</h2>
+      {certs.map((c) => (
+        <div class="card pad between">
+          <div class="row">
+            <ShieldCheck size={31} />
+            <div>
+              <h3>{c.name}</h3>
+              <small>
+                {[c.issuer, c.code, c.issued, c.expires]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </small>
+            </div>
+          </div>
+          <strong class="status">{c.status}</strong>
+          {c.url && (
+            <a href={c.url}>
+              Verify{" "}
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                class="inline"
+              >
+                <path
+                  d="M3 13 13 3M4 3h9v9"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+              </svg>
+            </a>
+          )}
+        </div>
+      ))}
+    </section>
+    <section id="skills">
+      <div class="label">{posts.length ? '05' : '04'} / Toolkit</div>
+      <h2>
+        Engineering <em>skills</em>
+      </h2>
+      <div class="filters" id="levels">
+        {["All", ...levels].map((l, i) => (
+          <button aria-pressed={i === 0} data-level={i - 1}>
+            {l}
+          </button>
+        ))}
+      </div>
+      <div class="grid skills">
+        {Object.entries(skills).map(([group, items], index) => {
+          const Icon =
+            [
+              CodeXml,
+              Layers,
+              Database,
+              BookOpen,
+              ShieldCheck,
+              CodeXml,
+              Layers,
+              Database,
+              ShieldCheck,
+            ][index] || BookOpen;
+          return (
+            <div class="card pad">
+              <h3>
+                <Icon size={18} />
+                {group}
+              </h3>
+              {items.map(([name, l]) => (
+                <div data-skill={l}>
+                  {name}
+                  <span class="badge">{levels[Number(l)]}</span>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <button class="btn outline" id="allskills" aria-expanded="false">
+        View All Skills
+      </button>
+    </section>
+    <section id="education">
+      <div class="label">{posts.length ? '06' : '05'} / Education</div>
+      <h2>Education</h2>
+      <div class="card pad between">
+        <div>
+          <h3>
+            <GraduationCap />
+            {ed.school}
+          </h3>
+          <p>{ed.degree}</p>
+        </div>
+        <div>
+          <small>{ed.location}</small>
+          <br />
+          <small>{ed.dates}</small>
+        </div>
+      </div>
+    </section>
+    <section id="about">
+      <div class="label">{posts.length ? '07' : '06'} / About</div>
+      <h2>
+        Beyond <em>the Code</em>
+      </h2>
+      <div class="bio">
+        <p>{p.about}</p>
+        <p>{p.interests}</p>
+      </div>
+      <div class="interests">
+        {[
+          [
+            "Political Science & Geopolitics",
+            "Exploring political systems, international relations, diplomacy, and the dynamics of global power.",
+          ],
+          [
+            "History & Empires",
+            "Understanding the rise and fall of empires, military strategy, leadership, and the political decisions that shaped civilizations.",
+          ],
+          [
+            "Solitude in Nature",
+            "Finding peace in quiet landscapes, spending time alone, reflecting on life, and recharging away from everyday distractions.",
+          ],
+        ].map(([title, desc], i) => (
+          <div class="card interest" tabindex="0">
+            <div class="scene">
+              <img
+                src={path("images/interests.webp")}
+                style={"object-position:center " + i * 50 + "%"}
+                loading="lazy"
+                alt=""
+              />
+            </div>
+            <div class="pad">
+              <h3>{title}</h3>
+              <p>{desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section id="contact" class="split">
+      <div>
+        <div class="label">Contact</div>
+        <h2>
+          Let’s Build Something <em>Together</em>
+        </h2>
+        <p>
+          I'm open to software engineering and cybersecurity internship
+          opportunities, technical collaborations, and interesting engineering
+          conversations.
+        </p>
+        <a href={"mailto:" + p.email}>{p.email}</a>{" "}
+        <button
+          class="copy"
+          id="copy"
+          aria-label="Copy email"
+          title="Copy email"
+        >
+          <Copy size={16} />
+        </button>
+        <div class="row socials">
+          <a href={p.linkedin}>
+            LinkedIn{" "}
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              class="inline"
+            >
+              <path
+                d="M3 13 13 3M4 3h9v9"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+          </a>
+          <a href={p.github}>
+            GitHub{" "}
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              class="inline"
+            >
+              <path
+                d="M3 13 13 3M4 3h9v9"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+          </a>
+          <a href={path("resume.pdf")} download>
+            Résumé
+          </a>
+        </div>
+      </div>
+      <form
+        class="card pad"
+        data-email={p.email}
+        data-endpoint={p.formEndpoint}
+      >
+        <label>
+          Name
+          <input required name="name" autocomplete="name" maxlength="80" />
+        </label>
+        <label>
+          Email
+          <input
+            type="email"
+            name="email"
+            required
+            maxlength="200"
+            autocomplete="email"
+          />
+        </label>
+        <label>
+          Subject
+          <input required name="subject" maxlength="100" />
+        </label>
+        <label>
+          Message
+          <textarea
+            name="message"
+            required
+            rows="4"
+            maxlength="1500"
+          ></textarea>
+        </label>
+        <input name="_gotcha" hidden tabindex="-1" autocomplete="off" />
+        <button class="btn">
+          {p.formEndpoint ? "Send message" : "Open email draft"}
+          <ArrowUpRight size={17} />
+        </button>
+        <small role="status">
+          {!p.formEndpoint && "Opens your email app. Review and send there."}
+        </small>
+      </form>
+    </section>
+  </div>
+</Layout>
+<script>
+  const form = document.querySelector("form")!,
+    email = form.dataset.email!,
+    copy = document.querySelector<HTMLButtonElement>("#copy")!;
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      copy.textContent = "Copied!";
+    } catch {
+      copy.textContent = "Select the address to copy";
+    }
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const data = new FormData(form),
+      status = form.querySelector("small")!,
+      btn = form.querySelector("button")!;
+    if (data.get("_gotcha")) return;
+    if (!form.dataset.endpoint) {
+      location.href =
+        "mailto:" +
+        email +
+        "?subject=" +
+        encodeURIComponent(String(data.get("subject"))) +
+        "&body=" +
+        encodeURIComponent(
+          data.get("message") +
+            "\n\n" +
+            data.get("name") +
+            " <" +
+            data.get("email") +
+            ">",
+        );
+      status.textContent =
+        "Send from your email app. If it did not open, use the address above.";
+      return;
+    }
+    btn.disabled = true;
+    status.textContent = "Sending…";
+    try {
+      const r = await fetch(form.dataset.endpoint, {
+        method: "POST",
+        body: data,
+        headers: { Accept: "application/json" },
+      });
+      if (!r.ok) throw Error();
+      form.reset();
+      status.textContent = "Message submitted.";
+    } catch {
+      status.textContent = "Submission failed. Please email me directly.";
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  const levels = document.querySelectorAll<HTMLButtonElement>("#levels button");
+  const all = document.querySelector<HTMLButtonElement>("#allskills")!;
+  let expanded = false,
+    level = "-1";
+  function renderSkills() {
+    document
+      .querySelectorAll<HTMLElement>("[data-skill]")
+      .forEach(
+        (el) => (el.hidden = level !== "-1" && el.dataset.skill !== level),
+      );
+    document
+      .querySelectorAll<HTMLElement>(".skills .card")
+      .forEach(
+        (card, i) =>
+          (card.hidden =
+            level === "-1"
+              ? !expanded && i > 2
+              : !card.querySelector("[data-skill]:not([hidden])")),
+      );
+    all.hidden = level !== "-1";
+    all.textContent = expanded ? "Show fewer skills" : "View All Skills";
+    all.setAttribute("aria-expanded", String(expanded));
+  }
+  levels.forEach(
+    (b) =>
+      (b.onclick = () => {
+        levels.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        level = b.dataset.level!;
+        renderSkills();
+      }),
+  );
+  all.onclick = () => {
+    expanded = !expanded;
+    renderSkills();
+    if (!expanded) document.querySelector("#skills")!.scrollIntoView();
+  };
+  renderSkills();
+</script>

@@ -1,0 +1,174 @@
+---
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "../style.css";
+import { path, notes } from "../lib";
+import p from "../data/profile.json";
+import { Rss, Sun, Moon, Menu, ArrowUpRight, ArrowUp } from "lucide-react";
+const { title = p.name, description = p.intro, article = false } = Astro.props;
+const hasPosts = (await notes()).length > 0;
+const links = ["Home","Projects", "Experience", ...(hasPosts ? ["Blog"] : []), "Skills", "About", "Contact"];
+const url = new URL(Astro.url.pathname, Astro.site);
+const track = import.meta.env.PUBLIC_UMAMI_ID,
+  analytics = import.meta.env.PUBLIC_UMAMI_SRC;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title===p.name?title+' — Software Engineering & Cybersecurity':title+' · '+p.name}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta
+      property="og:image"
+      content={new URL(path("images/amair.jpg"), Astro.site)}
+    />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href={path("favicon.svg")} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Engineering Notes"
+      href={path("rss.xml")}
+    />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": article ? "BlogPosting" : "WebPage",
+        name: title,
+        headline: title,
+        url,
+        description,
+        author: {
+          "@type": "Person",
+          name: p.name,
+          sameAs: [p.linkedin, p.github],
+        },
+      }).replaceAll("<", "\\u003c")}
+    />
+    {track && analytics && (
+      <script is:inline defer src={analytics} data-website-id={track}></script>
+    )}
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.theme ||
+          (matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light");
+      } catch {}
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href={path()}>
+          <img src={path("favicon.svg")} width="34" height="34" alt="" />
+          SAA
+        </a>
+        <nav id="nav">
+          {links.map((l) => (
+            <a
+              href={l==="Home"?path():l === "Blog" ? path("blog/") : path("#" + l.toLowerCase())}
+            >
+              {l}
+            </a>
+          ))}
+        </nav>
+        <div class="actions">
+          <button id="theme" aria-label="Toggle color theme">
+            <Moon size={19} />
+            <Sun size={19} />
+          </button>
+          <a class="resume" href={path("resume.pdf")} data-umami-event="resume">
+            Résumé <ArrowUpRight size={16} />
+          </a>
+          <button
+            id="menu"
+            aria-expanded="false"
+            aria-controls="nav"
+            aria-label="Menu"
+          >
+            <Menu />
+          </button>
+        </div>
+      </div>
+      <div id="progress"></div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="wrap">
+      <span>
+        © {new Date().getFullYear()} {p.name}
+      </span>
+      <a href={p.github}>GitHub</a>
+      <a href={p.linkedin}>LinkedIn</a>
+      <a href={"mailto:" + p.email}>Email</a>
+      {hasPosts && <><a href={path("blog/")}>Blog</a>
+      <a href={path("rss.xml")} aria-label="RSS feed" title="RSS feed"><Rss size={17}/></a></>}
+      <a href={path("resume.pdf")}>Résumé</a>
+      {p.source && <a href={p.source}>Source</a>}
+      <a aria-label="Back to top" href="#top">
+        <ArrowUp size={18} />
+      </a>
+    </footer>
+    <script>
+      const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+      $("#theme").onclick = () => {
+        const t =
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = t;
+        try {
+          localStorage.theme = t;
+        } catch {}
+      };
+      function menu(show: boolean) {
+        $("#nav").classList.toggle("open", show);
+        $("#menu").setAttribute("aria-expanded", String(show));
+      }
+      $("#menu").onclick = () => menu(!$("#nav").classList.contains("open"));
+      $("#nav").onclick = () => menu(false);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && $("#nav").classList.contains("open")) {
+          menu(false);
+          $("#menu").focus();
+        }
+      });
+      const blocks = [
+        ...document.querySelectorAll("section[id], article h2[id]"),
+      ];
+      function scroll() {
+        const h = document.documentElement;
+        $("#progress").style.transform =
+          "scaleX(" + scrollY / Math.max(1, h.scrollHeight - innerHeight) + ")";
+        const id = blocks
+          .filter((x) => x.getBoundingClientRect().top < 160)
+          .at(-1)?.id;
+        document
+          .querySelectorAll("nav a,aside a")
+          .forEach((a) =>
+            a.classList.toggle(
+              "active",
+              (!!id && (a as HTMLAnchorElement).hash === "#" + id) ||
+                (a.textContent === "Blog" &&
+                  location.pathname.includes("/blog/")),
+            ),
+          );
+      }
+      addEventListener("scroll", scroll, { passive: true });
+      scroll();
+    </script>
+  </body>
+</html>

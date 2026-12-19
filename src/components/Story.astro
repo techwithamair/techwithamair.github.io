@@ -1,0 +1,180 @@
+---
+import Layout from "./Layout.astro";
+import { render } from "astro:content";
+import { date, path, mins, notes, projects } from "../lib";
+import p from "../data/profile.json";
+import "katex/dist/katex.min.css";
+const { item } = Astro.props,
+  d = item.data,
+  blog = item.collection === "blog";
+const { Content, headings } = await render(item),
+  list = await notes(),
+  idx = list.findIndex((n) => n.id === item.id);
+const related = list
+  .filter(
+    (n) =>
+      n.id !== item.id &&
+      (blog
+        ? n.data.tags.some((t) => d.tags.includes(t))
+        : n.data.project === item.id),
+  )
+  .slice(0, 3);
+---
+
+<Layout title={d.title} description={d.description} article={blog}>
+  <div class="wrap inner">
+    <a href={path(blog ? "blog/" : "#projects")}>
+      ← {blog ? "Engineering Notes" : "Projects"}
+    </a>
+    <div class="label">{d.category}</div>
+    <h1>{d.title}</h1>
+    <p>{d.description}</p>
+    {blog ? (
+      <small>
+        {p.name} · {date(d.date)} · {mins(item)} min read{" "}
+        {d.updated && " · Updated " + date(d.updated)}
+      </small>
+    ) : (
+      <div class="row">
+        <a class="btn" href={d.repo}>
+          GitHub{" "}
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            class="inline"
+          >
+            <path
+              d="M3 13 13 3M4 3h9v9"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            />
+          </svg>
+        </a>
+        {d.demo && (
+          <a
+            class="btn outline"
+            data-umami-event={d.title + " demo"}
+            href={d.demo}
+          >
+            Live demo{" "}
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              class="inline"
+            >
+              <path
+                d="M3 13 13 3M4 3h9v9"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+          </a>
+        )}
+      </div>
+    )}
+    <div class="story">
+      <aside>
+        <b>On this page</b>
+        {headings
+          .filter((h) => h.depth === 2)
+          .map((h) => (
+            <a href={"#" + h.slug}>{h.text}</a>
+          ))}
+        <button id="share">Share</button>
+      </aside>
+      <article data-pagefind-body={blog ? "" : undefined}>
+        <span class="sr-only">
+          {d.title} {d.tags.join(" ")}
+        </span>
+        <Content />
+        <div class="row">
+          {d.tags.map((tag) => (
+            <small>{tag}</small>
+          ))}
+        </div>
+        {d.project && (await projects()).some((x) => x.id === d.project) && (
+          <p>
+            <a href={path("projects/" + d.project + "/")}>
+              Read the project description →
+            </a>
+          </p>
+        )}
+      </article>
+    </div>
+    {related.length > 0 && (
+      <section>
+        <h2>Related notes</h2>
+        {related.map((n) => (
+          <p>
+            <a href={path("blog/" + n.id + "/")}>
+              {n.data.title}{" "}
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                class="inline"
+              >
+                <path
+                  d="M3 13 13 3M4 3h9v9"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+              </svg>
+            </a>
+          </p>
+        ))}
+      </section>
+    )}
+    {blog && (
+      <div class="between">
+        {list[idx + 1] && (
+          <a href={path("blog/" + list[idx + 1].id + "/")}>← Older article</a>
+        )}
+        {list[idx - 1] && (
+          <a href={path("blog/" + list[idx - 1].id + "/")}>Newer article →</a>
+        )}
+      </div>
+    )}
+  </div>
+</Layout>
+<script>
+  const share = document.querySelector<HTMLButtonElement>("#share")!;
+  share.onclick = async () => {
+    try {
+      if (navigator.share)
+        await navigator.share({ url: location.href, title: document.title });
+      else {
+        await navigator.clipboard.writeText(location.href);
+        share.textContent = "Link copied";
+      }
+    } catch {
+      share.textContent = "Copy the address bar link";
+    }
+  };
+  document.querySelectorAll("pre").forEach((pre) => {
+    const b = document.createElement("button");
+    b.className = "copy";
+    const icon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3V15H5"/></svg>';
+    b.innerHTML=icon;b.title="Copy code";b.setAttribute("aria-label",b.title);
+    const box=document.createElement("div");box.className="snippet";pre.before(box);box.append(pre,b);
+    b.onclick=async()=>{try{await navigator.clipboard.writeText(pre.innerText);b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13l5 5L21 5"/></svg>';b.title="Copied!"}catch{b.title="Select code to copy";const range=document.createRange();range.selectNodeContents(pre);window.getSelection()?.removeAllRanges();window.getSelection()?.addRange(range)}
+    setTimeout(()=>{b.innerHTML=icon;b.title="Copy code"},1700)};
+  });
+  if (document.querySelector(".mermaid"))
+    import("mermaid").then(({ default: m }) => {
+      m.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: "neutral",
+      });
+      m.run();
+    });
+</script>

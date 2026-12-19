@@ -1,0 +1,12 @@
+---
+import Layout from "../components/Layout.astro";
+import { path } from "../lib";
+---
+
+<Layout title="Page not found">
+  <div class="wrap inner">
+    <div class="label">404</div>
+    <h1>Page not found.</h1>
+    <a href={path()}>← Return home</a>
+  </div>
+</Layout>

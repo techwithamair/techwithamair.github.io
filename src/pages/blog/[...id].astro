@@ -1,0 +1,12 @@
+---
+import Story from "../../components/Story.astro";
+import { notes } from "../../lib";
+export async function getStaticPaths() {
+  return (await notes()).map((item) => ({
+    params: { id: item.id },
+    props: { item },
+  }));
+}
+---
+
+<Story item={Astro.props.item} />

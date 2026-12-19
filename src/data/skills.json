@@ -1,0 +1,77 @@
+{
+  "Programming Languages": [
+    ["Python", 0],
+    ["SQL", 0],
+    ["Java", 1],
+    ["C", 1]
+  ],
+  "Backend Development & APIs": [
+    ["FastAPI", 0],
+    ["Pydantic", 0],
+    ["REST APIs", 0],
+    ["HTTP/HTTPS", 0],
+    ["Django", 1],
+    ["OpenAPI", 1],
+    ["Swagger UI", 1],
+    ["Postman", 1],
+    ["WebSockets", 1],
+    ["Uvicorn", 1]
+  ],
+  "Databases & ORM": [
+    ["PostgreSQL", 0],
+    ["Database Design", 0],
+    ["SQLAlchemy", 1],
+    ["Alembic", 1],
+    ["DBMS", 1]
+  ],
+  "Software Engineering Fundamentals": [
+    ["OOP", 0],
+    ["DSA", 1],
+    ["Systems Programming", 1],
+    ["Operating Systems", 1],
+    ["LLD", 1]
+  ],
+  "Testing & Code Quality": [
+    ["Pytest", 0],
+    ["Unit Testing", 0],
+    ["Type Hinting", 0],
+    ["Ruff", 1],
+    ["unittest", 1],
+    ["Integration Testing", 1],
+    ["Logging", 1]
+  ],
+  "Developer Tools & Environments": [
+    ["Git", 0],
+    ["GitHub", 0],
+    ["VS Code", 0],
+    ["uv", 0],
+    ["pip", 0],
+    ["venv", 0],
+    ["Pipenv", 1]
+  ],
+  "Systems & Infrastructure": [
+    ["Linux", 0],
+    ["Ubuntu", 0],
+    ["WSL", 1],
+    ["Bash", 1],
+    ["Docker", 2],
+    ["GitHub Actions", 2],
+    ["CI/CD", 2],
+    ["NGINX", 2]
+  ],
+  "Data Formats & Configuration": [
+    ["JSON", 0],
+    ["CSV", 0],
+    ["Environment Variables", 0],
+    ["YAML", 1],
+    ["TOML", 1]
+  ],
+  "Cybersecurity & Security Operations": [
+    ["Splunk Enterprise Security", 0],
+    ["Splunk SOAR", 0],
+    ["TekStream MDR", 1],
+    ["IOC Enrichment", 1],
+    ["Threat Intelligence", 1],
+    ["Log Analysis", 1]
+  ]
+}
