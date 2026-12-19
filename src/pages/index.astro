@@ -476,6 +476,8 @@ const posts = await notes(),
       btn.disabled = false;
     }
   };
+  const smallSkills = window.matchMedia("(max-width:740px)");
+  smallSkills.addEventListener("change", renderSkills);
   const levels = document.querySelectorAll<HTMLButtonElement>("#levels button");
   const all = document.querySelector<HTMLButtonElement>("#allskills")!;
   let expanded = false,
@@ -492,7 +494,7 @@ const posts = await notes(),
         (card, i) =>
           (card.hidden =
             level === "-1"
-              ? !expanded && i > 2
+              ? !expanded && i > (smallSkills.matches ? 1 : 2)
               : !card.querySelector("[data-skill]:not([hidden])")),
       );
     all.hidden = level !== "-1";
@@ -513,4 +515,72 @@ const posts = await notes(),
     if (!expanded) document.querySelector("#skills")!.scrollIntoView();
   };
   renderSkills();
+</script>
+
+<style is:global>
+  @media screen and (max-width:740px) {
+    main .hero {padding:24px 0;gap:18px}
+    main .hero h1 {font-size:clamp(44px,11.6vw,62px);margin-bottom:12px}
+    main .hero .role {font-size:17px}
+    main .hero p, main #contact p, main .bio p {line-height:1.5;margin:10px 0 14px}
+    main .hero .socials, main #contact .socials {margin-top:14px}
+    main .hero figure {max-width:300px}
+    main .portrait img {aspect-ratio:2.1;object-position:50% 38%}
+    main figcaption {margin-top:15px}
+    main .philosophy {font-size:23px;padding:20px 1%}
+    main section {padding:24px 0}
+    main section .label {margin-bottom:9px}
+    main section h2 {font-size:clamp(30px,8vw,37px);margin-bottom:17px}
+    main section .between:has(h2) {margin-bottom:14px}
+    main .work-types {display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory}
+    main .type-block {flex:0 0 min(82%,300px);scroll-snap-align:start;gap:7px}
+    main .type-block p {margin:3px 0;line-height:1.35}
+    main #blog .grid > :nth-child(n+2) {display:none}
+    main .skills .pad, main #experience .pad {padding:15px}
+    main #skills .filters {gap:5px}
+    main #skills .filters button {font-size:13px;padding:9px 10px}
+    main .skills [data-skill] {margin:4px 0}
+    main .split {gap:14px}
+    main #contact a[href^="mailto"] {overflow-wrap:anywhere}
+    main .compact-toggle {min-height:44px;justify-content:center}
+    main #experience .compact-toggle, main .bio .compact-toggle {justify-self:start}
+    main #experience [data-folded] li:nth-child(n+3), main .bio[data-folded] p:nth-of-type(n+2), main #contact form[data-folded] {display:none}
+    footer.wrap {padding-block:22px}
+  }
+</style>
+<script>
+  const phone = window.matchMedia("(max-width:740px)");
+  const switches: Array<(small:boolean)=>void> = [];
+  function disclosure(host: HTMLElement, content: HTMLElement, more: string, less: string, before=false) {
+    const control = document.createElement("button");
+    control.type="button";
+    control.className="btn outline compact-toggle";
+    const id=content.id || "mobile-panel-"+switches.length;
+    content.id=id;
+    control.setAttribute("aria-controls", id);
+    let open=false;
+    function sync(small:boolean) {
+      content.toggleAttribute("data-folded",small && !open);
+      control.setAttribute("aria-expanded",String(open));
+      control.textContent=open?less:more;
+      if(!small) control.remove();
+      else if(!control.isConnected) {
+        if(before) content.before(control);
+        else host.append(control);
+      }
+    }
+    control.onclick=()=>{open=!open;sync(phone.matches)};
+    switches.push(sync);
+  }
+  document.querySelectorAll<HTMLElement>("#experience details").forEach(job=>{
+    const list=job.querySelector("ul");
+    if(list && list.children.length>2) disclosure(job,list,"View more responsibilities","Show fewer responsibilities");
+  });
+  const bio=document.querySelector<HTMLElement>(".bio");
+  if(bio && bio.querySelectorAll("p").length>1) disclosure(bio,bio,"Read more","Show less");
+  const contact=document.querySelector<HTMLFormElement>("#contact form");
+  if(contact) disclosure(contact,contact,"Send a message","Close form",true);
+  function updatePhone(){ switches.forEach(fn=>fn(phone.matches)); }
+  phone.addEventListener("change",updatePhone);
+  updatePhone();
 </script>
