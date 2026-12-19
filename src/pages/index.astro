@@ -63,6 +63,17 @@ const work = (await projects()).map(({ data, id, body }, index) => ({
     : highlights(body || "", data.description),
   page: path("projects/" + id + "/"),
 }));
+// Explicit projectType in a Markdown file takes priority.
+const initialTypes: Record<string,string> = { hackerdigest:"independent", gitgauge:"ai-assisted" };
+const categories = [
+  {key:"independent",title:"Independently Built",hint:"Built without AI assistance"},
+  {key:"ai-assisted",title:"AI-Assisted Projects",hint:"Developed with AI tools"},
+  {key:"open-source",title:"Open Source Contributions",hint:"Contributions to community projects"},
+];
+const typeOf = (item:typeof work[number]) => item.projectType || initialTypes[item.id] || "other";
+if (work.some(item => typeOf(item)==="other")) categories.push({key:"other",title:"Other Projects",hint:"More of my work"});
+const collections = categories.map(group=>({...group, entries:work.filter(item=>typeOf(item)===group.key)}));
+const firstGroup=collections.find(group=>group.entries.length)?.key;
 const posts = await notes(),
   levels = ["Proficient", "Intermediate", "Learning"];
 ---
@@ -84,14 +95,7 @@ const posts = await notes(),
           <a class="btn" href="#projects">
             Explore my work <ArrowDown size={17} />
           </a>
-          <a
-            class="btn outline"
-            href={path("resume.pdf")}
-            download
-            data-umami-event="download resume"
-          >
-            Download résumé
-          </a>
+
         </div>
         <div class="row socials">
           <a href={p.github} data-umami-event="github">
@@ -155,7 +159,21 @@ const posts = await notes(),
       <h2>
         What I’ve <em>Built</em>
       </h2>
-      <Work client:visible items={work} />
+      <div class="project-picker" role="group" aria-label="Project categories">
+        {collections.map(({key,title,hint,entries},i)=>(
+          <button type="button" disabled={!entries.length} aria-pressed={firstGroup===key?"true":"false"}
+            aria-controls={entries.length?"gallery-"+key:undefined}>
+            <span class="pick-name">{title}</span>
+            <span class="pick-count">{entries.length}<span class="sr-only"> projects</span></span>
+            <span class="pick-hint">{hint}</span>
+          </button>
+        ))}
+      </div>
+      {collections.filter(g=>g.entries.length).map(({key,title,entries})=>(
+        <div class="project-pane" role="region" aria-label={title} id={"gallery-"+key} hidden={firstGroup!==key}>
+          <Work client:load items={entries} />
+        </div>
+      ))}
       <noscript>
         {work.map((w) => (
           <p>
@@ -205,20 +223,32 @@ const posts = await notes(),
       </div>
     </section>
     )}
-<section id="certifications">
-      <div class="label">{posts.length ? '04' : '03'} / Credentials</div>
-      <h2>Certifications</h2>
-      <div class="credential-strip" role="region" tabindex="0" aria-label="Certifications">
+    <section id="certifications" aria-labelledby="cert-title">
+      <div>
+        <div class="label">{posts.length ? '04' : '03'} / Credentials</div>
+        <h2 id="cert-title">Certifications</h2>
+      </div>
+      <div class="cert-list">
         {credentials.map(c => (
-          <div class="card credential">
-            <div class="credential-top">
-              <ShieldCheck size={24} aria-hidden="true"/>
-              <strong class="status">{c.status}</strong>
+          <article class="cert-line">
+            <div class="cert-brand">{c.issuer === "CompTIA" && <svg fill="var(--brand)" role="img" aria-label="CompTIA" width="92" height="92" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>CompTIA</title><path d="M11.8292 11.7067v1.8524a.608.608 0 0 1-.6016-.6136v-1.2366a.5728.5728 0 0 0-1.1428 0v1.8502a.5988.5988 0 0 1-.5998-.5978v-1.2524a.5746.5746 0 0 0-1.1455 0v1.2431a.608.608 0 0 1-.5998.6071V11.709c.0097-.6352.5325-1.1422 1.1676-1.1325h.0013c.331-.0046.6486.1302.8754.3713a1.1752 1.1752 0 0 1 .868-.3713c.6372-.013 1.1642.493 1.1772 1.1303zm7.0156-2.2917v3.563a.597.597 0 0 0 .6006.5811v-3.563a.5969.5969 0 0 0-.6006-.5811zM24 13.5258c-.324.0269-.675-.0697-.8011-.3435l-.3185-.6852h-2.1306l-.3157.7037c-.1494.2785-.544.3667-.8476.3667l1.738-3.8063a.5292.5292 0 0 1 .4762-.3435.5367.5367 0 0 1 .481.3435L24 13.5258zm-1.3759-1.6182-.8059-1.7671-.8038 1.767h1.6097zm-19.166.6387a1.8463 1.8463 0 0 1-1.1817.4373c-.9312 0-1.6888-.6824-1.6888-1.5133s.7604-1.5058 1.6888-1.5058c.501.0002.98.2055 1.3257.5682a.5812.5812 0 0 0 .7417.0827c-.362-.7502-1.1763-1.2376-2.0693-1.2376C1.0212 9.3778 0 10.3164 0 11.4722c0 1.1558 1.0175 2.0953 2.2745 2.0953a2.3846 2.3846 0 0 0 1.2885-.3713c.2605-.162.4823-.379.6499-.636a.5886.5886 0 0 0-.7548-.0139zm11.43-2.539h1.2877v2.9512a.5904.5904 0 0 0 .5728.6006h.0278v-3.5518h1.284a.5941.5941 0 0 0 .5932-.5932h-4.3503a.5904.5904 0 0 0 .5848.5932zm-7.3108 2.0665c0 .8364-.726 1.4853-1.6507 1.4853-.9283 0-1.6505-.6498-1.6505-1.4853s.725-1.4947 1.6505-1.4947c.9256 0 1.6507.6583 1.6507 1.4947zm-.6007-.0028c0-.5004-.4641-.894-1.05-.894-.5876 0-1.0509.3927-1.0509.894 0 .5013.4643.8875 1.051.8875s1.05-.387 1.05-.8875zm6.7975-1.5002c-.9506 0-1.6395.6433-1.6395 1.5178v2.5335a.596.596 0 0 0 .6016-.5857v-1.9496c0-.6313.5162-.9172 1.038-.9172.5486 0 .9812.3982.9812.9051 0 .4874-.4326.8754-.9813.8754-.3686 0-.6452-.0928-.8132-.2785v.0056a.7503.7503 0 0 0-.0381.1068.596.596 0 0 0 .4112.7241c.1462.0314.2953.0463.4447.0446.8885 0 1.581-.6508 1.5736-1.4761a1.4647 1.4647 0 0 0-.4642-1.075 1.642 1.642 0 0 0-1.114-.4308z"/></svg>}{c.issuer === "Splunk" && <svg fill="var(--ink)" role="img" aria-label="Splunk" width="92" height="92" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Splunk</title><path d="M23.348 11.911l-2.241-1.091v-.65L24 11.621v.593l-2.893 1.438v-.636zm-5.397 1.841h-.961v-5.31h.961v3.116h.102l1.28-1.481.723.31-1.23 1.316 1.453 1.809-.888.311-1.44-1.996zm-2.577-.002v-2.068a2.685 2.685 0 0 0-.026-.42.791.791 0 0 0-.09-.26c-.113-.202-.308-.304-.59-.304a.888.888 0 0 0-.461.113.673.673 0 0 0-.286.33 1.012 1.012 0 0 0-.07.263c-.012.13-.019.262-.017.395v1.95h-.961v-3.614h.961l.002.485c.185-.2.373-.348.566-.437.192-.089.418-.134.673-.134.286 0 .527.058.721.177a1.016 1.016 0 0 1 .475.665 1.972 1.972 0 0 1 .054.448c.002.1.004.22.004.358v2.053zm-4.115.002l-.002-.485a1.783 1.783 0 0 1-.565.437 1.597 1.597 0 0 1-.674.135c-.285 0-.524-.057-.72-.17a.972.972 0 0 1-.425-.504.75.75 0 0 1-.054-.167 1.918 1.918 0 0 1-.033-.199 2.033 2.033 0 0 1-.017-.258 15.516 15.516 0 0 1-.005-.355V10.13h.956v2.07c-.003.141.006.282.026.42.015.092.045.18.09.26.113.204.308.306.59.306.36 0 .606-.15.74-.449.035-.082.06-.168.074-.257.017-.134.024-.269.022-.403v-1.95h.955v3.624zM7.184 8.44h.955v5.31h-.955zM5.759 11.9c0-.396-.08-.708-.24-.937a.759.759 0 0 0-.657-.345.804.804 0 0 0-.693.366c-.171.245-.256.574-.253.99 0 .405.084.723.25.957a.796.796 0 0 0 .69.347.685.685 0 0 0 .433-.135.985.985 0 0 0 .277-.34c.071-.14.121-.292.147-.448.03-.151.043-.3.046-.455m1.01-.036c.003.266-.04.532-.129.786-.082.23-.204.441-.364.626-.31.361-.764.567-1.24.563a1.67 1.67 0 0 1-.313-.028 1.041 1.041 0 0 1-.275-.098 1.33 1.33 0 0 1-.257-.178 2.379 2.379 0 0 1-.265-.268v2.293h-.929v-5.425h.93l.004.529c.169-.212.353-.368.55-.468.197-.1.426-.15.688-.147a1.509 1.509 0 0 1 1.156.507c.148.166.259.361.33.571.08.236.12.485.115.737m-4.21.89a.946.946 0 0 1-.102.441 1.007 1.007 0 0 1-.282.345c-.13.1-.275.173-.43.22a1.8 1.8 0 0 1-.546.08 1.985 1.985 0 0 1-.637-.097 1.964 1.964 0 0 1-.563-.32l.312-.505c.15.126.284.217.405.275.115.057.24.087.368.087a.557.557 0 0 0 .373-.12.396.396 0 0 0 .14-.322.475.475 0 0 0-.12-.318 1.306 1.306 0 0 0-.187-.173 9.231 9.231 0 0 0-.308-.232 6.787 6.787 0 0 1-.281-.21 2.11 2.11 0 0 1-.252-.232 1.039 1.039 0 0 1-.18-.275.826.826 0 0 1-.069-.347.893.893 0 0 1 .094-.409.935.935 0 0 1 .255-.314 1.22 1.22 0 0 1 .39-.203c.16-.05.327-.074.494-.072.184 0 .368.026.545.076.174.05.338.123.488.219l-.282.454a1.05 1.05 0 0 0-.608-.201.504.504 0 0 0-.323.102.307.307 0 0 0-.126.253c0 .098.041.193.113.26.074.078.203.186.385.325.185.136.336.253.457.355.104.085.202.182.286.286.065.08.115.173.145.273a.808.808 0 0 1 .046.299Z"/></svg>}
+              {!["CompTIA","Splunk"].includes(c.issuer) && c.issuer}
             </div>
-            <h3>{c.name}</h3>
-            <small>{[c.issuer,c.code,c.issued,c.expires].filter(Boolean).join(" · ")}</small>
-            {c.url.trim() && <a href={c.url.trim()} target="_blank" rel="noopener noreferrer" aria-label={"Verify " + c.name}>Verify credential ↗</a>}
-          </div>
+                  <div>
+                    <h3 class="cert-name">{c.name.startsWith(c.issuer+" ") ? c.name.slice(c.issuer.length+1) : c.name}</h3>
+                    {[c.code,c.issued,c.expires].some(Boolean) &&
+                      <span class="cert-meta">{[c.code,c.issued,c.expires].filter(Boolean).join(" · ")}</span>}
+                  </div>
+                  <div class="cert-state">
+                    <span>
+                      {c.status === "Certified" && <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none">
+                        <path d="M2.5 8.3 6 12 13.5 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>}
+                      {c.status}
+                    </span>
+                    {c.url.trim() && <a href={c.url.trim()} target="_blank" rel="noopener noreferrer" aria-label={"Verify " + c.name}>Verify ↗</a>}
+                  </div>
+          </article>
         ))}
       </div>
     </section>
@@ -522,11 +552,28 @@ const posts = await notes(),
 </script>
 
 <style is:global>
-  .credential-strip {display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px 1px 12px;scrollbar-width:thin}
-  .credential-strip .credential {display:flex;flex-direction:column;gap:12px;flex:1 0 max(245px,calc((100% - 32px)/3));padding:20px;scroll-snap-align:start}
-  .credential-top,.skill-tools {display:flex;align-items:center;justify-content:space-between;color:var(--accent)}
-  .credential h3 {font-size:19px;line-height:1.25;letter-spacing:-.02em}
-  .credential small {margin-top:auto;color:var(--sub)}
+  .skill-tools {display:flex;align-items:center;justify-content:space-between;color:var(--accent)}
+
+  #cert-title {font-size:clamp(32px,4.2vw,58px);margin:0 0 24px}
+  .cert-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .cert-line {background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:22px;display:flex;flex-direction:column;gap:18px;--brand:color-mix(in srgb,#ed182c 78%,var(--ink))}
+  :global(html[data-theme="dark"]) #certifications .cert-line {--brand:#ff7881!important}
+  .cert-brand {height:30px;display:flex;align-items:center;overflow:hidden}
+  .cert-name {font-size:clamp(20px,2vw,26px);font-weight:600;letter-spacing:-.035em;line-height:1.2;text-wrap:balance}
+  .cert-meta {display:block;margin-top:5px;font:12px/1.4 monospace;color:var(--sub)}
+  .cert-state {display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+
+  .cert-state span {display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-weight:500}
+  .cert-state a {text-decoration:underline;text-underline-offset:3px}
+
+  @media(max-width:800px){
+    .cert-list {grid-template-columns:1fr;gap:12px}
+    .cert-line {display:grid;grid-template-columns:1fr auto;gap:10px;padding:16px 18px}
+    .cert-line>div:nth-child(2) {grid-column:1/-1}
+    .cert-state {grid-row:1;grid-column:2;border:0;padding:0;margin:auto 0;font-size:13px;flex-wrap:wrap}
+    .cert-brand svg {width:78px;flex-shrink:0}
+  }
+
   .skill-tools {margin:4px 0 12px;font-size:14px;color:var(--sub)}
   #toggle-skills {font-weight:600;color:var(--accent);min-height:44px;padding-inline:8px}
   #skill-list {align-items:start;gap:13px}
@@ -554,8 +601,6 @@ const posts = await notes(),
     main .hero figure {max-width:none}
     main .hero figcaption {margin-top:0}
     main #experience .compact-toggle {margin-top:18px}
-    .credential-strip {gap:12px}
-    .credential-strip .credential {flex:0 0 min(87%,340px);padding:16px}
     #skill-list {gap:9px}
     .group-toggle {min-height:58px;font-size:15px;padding:13px;gap:9px}
   }
@@ -573,9 +618,6 @@ const posts = await notes(),
     main section .label {margin-bottom:9px}
     main section h2 {font-size:clamp(30px,8vw,37px);margin-bottom:17px}
     main section .between:has(h2) {margin-bottom:14px}
-    main .work-types {display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory}
-    main .type-block {flex:0 0 min(82%,300px);scroll-snap-align:start;gap:7px}
-    main .type-block p {margin:3px 0;line-height:1.35}
     main #blog .grid > :nth-child(n+2) {display:none}
     main .skills .pad, main #experience .pad {padding:15px}
     main #skills .filters {gap:5px}
@@ -624,4 +666,39 @@ const posts = await notes(),
   function updatePhone(){ switches.forEach(fn=>fn(phone.matches)); }
   phone.addEventListener("change",updatePhone);
   updatePhone();
+</script>
+
+<style is:global>
+  header .actions a.resume, #projects .project-pane .work-types {display:none!important}
+  #projects .project-pane .grouped-work {margin-top:0}
+  .project-picker {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
+  .project-picker button {text-align:left;color:var(--ink);border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px}
+  .project-picker .pick-name {font-size:16px;font-weight:650;line-height:1.3;letter-spacing:-.02em}
+  .pick-hint {grid-column:1/-1;color:var(--sub);font-size:13px;line-height:1.45}
+  .pick-count {display:grid;place-items:center;font-size:13px;min-width:26px;height:26px;border-radius:20px;color:var(--sub);border:1px solid var(--line)}
+  .project-picker button:disabled {color:var(--sub);cursor:default}
+  .project-picker button[aria-pressed=true] {box-shadow:inset 0 -3px var(--accent);background:var(--soft);border-color:var(--accent);color:var(--accent)}
+  .project-picker button[aria-pressed=true] .pick-count {background:var(--accent);color:var(--surface);border-color:transparent}
+  .project-picker button:enabled:hover {border-color:var(--accent)}
+  @media(max-width:830px){
+    .project-picker {grid-template-columns:1fr;gap:7px;margin-bottom:19px}
+    .project-picker button {padding:10px 13px;min-height:48px;border-radius:11px}
+    .project-picker .pick-name {font-size:15px}
+    .project-picker .pick-hint {display:none}
+    .project-picker button[aria-pressed=true] {box-shadow:inset 3px 0 var(--accent)}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .project-pane:not([hidden]) {animation:pick-in .22s ease-out}
+    @keyframes pick-in {from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
+  }
+</style>
+<script>
+  const picks = document.querySelectorAll<HTMLButtonElement>(".project-picker button");
+  const panes = document.querySelectorAll<HTMLElement>(".project-pane");
+  picks.forEach(button=>button.addEventListener("click",()=>{
+    const id=button.getAttribute("aria-controls");
+    if (!id || !document.getElementById(id)) return;
+    picks.forEach(pick=>pick.setAttribute("aria-pressed",String(pick===button)));
+    panes.forEach(pane=>pane.hidden=pane.id!==id);
+  }));
 </script>
