@@ -991,3 +991,34 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    document.querySelectorAll('.print-card').forEach(el=>el.setAttribute('aria-pressed',String(el===card&&!pressed)));
  });
 </script>
+
+<!-- On phones the header travels with the intro until the intro leaves the screen. -->
+<style is:global>
+  @media(max-width:740px){
+    body#top > header:not(.past-intro){position:relative;top:auto}
+    main .hero h1{margin-top:0}
+  }
+</style>
+<script is:inline>
+  (() => {
+    const header=document.querySelector('body > header');
+    const intro=document.querySelector('main .hero');
+    if (!header || !intro) return;
+    const update=()=>header.classList.toggle('past-intro',intro.getBoundingClientRect().bottom<=0);
+    update();
+    new IntersectionObserver(update,{threshold:[0,0.001]}).observe(intro);
+    window.addEventListener('pageshow',update);
+    window.addEventListener('resize',update);
+    for(const link of header.querySelectorAll('a.brand, nav a')){
+      if(link.href.split('#')[0]===location.href.split('#')[0] && !link.hash){
+        link.addEventListener('click',event=>{
+          if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+          event.preventDefault();
+          if(location.hash) history.replaceState(history.state,'',location.pathname+location.search);
+          window.scrollTo({top:0,behavior:'instant'});
+          update();
+        });
+      }
+    }
+  })();
+</script>
