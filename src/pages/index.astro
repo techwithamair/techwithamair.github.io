@@ -21,6 +21,37 @@ import jobs from "../data/experience.json";
 import certs from "../data/certifications.json";
 import skills from "../data/skills.json";
 import ed from "../data/education.json";
+// Add each public credential URL between the quotes after url.
+// Preserve existing dates and verification URLs from certifications.json.
+const credentials = certs.map(c =>
+  c.name.trim().toLowerCase() === "comptia network+" && c.status === "In progress"
+    ? { ...c, status: "Certified" }
+    : c
+);
+for (const entry of [
+  {
+    name: "CompTIA Security+",
+    issuer: "CompTIA",
+    status: "Certified",
+    url: "",
+    code: "",
+    issued: "",
+    expires: "",
+  },
+  {
+    name: "Splunk Core Certified Power User",
+    issuer: "Splunk",
+    status: "Certified",
+    url: "",
+    code: "",
+    issued: "",
+    expires: "",
+  },
+]) {
+  if (!credentials.some(c => c.name.trim().toLowerCase() === entry.name.toLowerCase())) {
+    credentials.push(entry);
+  }
+}
 const work = (await projects()).map(({ data, id, body }, index) => ({
   ...data,
   id,
@@ -177,41 +208,19 @@ const posts = await notes(),
 <section id="certifications">
       <div class="label">{posts.length ? '04' : '03'} / Credentials</div>
       <h2>Certifications</h2>
-      {certs.map((c) => (
-        <div class="card pad between">
-          <div class="row">
-            <ShieldCheck size={31} />
-            <div>
-              <h3>{c.name}</h3>
-              <small>
-                {[c.issuer, c.code, c.issued, c.expires]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </small>
+      <div class="credential-strip" role="region" tabindex="0" aria-label="Certifications">
+        {credentials.map(c => (
+          <div class="card credential">
+            <div class="credential-top">
+              <ShieldCheck size={24} aria-hidden="true"/>
+              <strong class="status">{c.status}</strong>
             </div>
+            <h3>{c.name}</h3>
+            <small>{[c.issuer,c.code,c.issued,c.expires].filter(Boolean).join(" · ")}</small>
+            {c.url.trim() && <a href={c.url.trim()} target="_blank" rel="noopener noreferrer" aria-label={"Verify " + c.name}>Verify credential ↗</a>}
           </div>
-          <strong class="status">{c.status}</strong>
-          {c.url && (
-            <a href={c.url}>
-              Verify{" "}
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 16 16"
-                aria-hidden="true"
-                class="inline"
-              >
-                <path
-                  d="M3 13 13 3M4 3h9v9"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                />
-              </svg>
-            </a>
-          )}
-        </div>
-      ))}
+        ))}
+      </div>
     </section>
     <section id="skills">
       <div class="label">{posts.length ? '05' : '04'} / Toolkit</div>
@@ -225,39 +234,30 @@ const posts = await notes(),
           </button>
         ))}
       </div>
-      <div class="grid skills">
-        {Object.entries(skills).map(([group, items], index) => {
-          const Icon =
-            [
-              CodeXml,
-              Layers,
-              Database,
-              BookOpen,
-              ShieldCheck,
-              CodeXml,
-              Layers,
-              Database,
-              ShieldCheck,
-            ][index] || BookOpen;
-          return (
-            <div class="card pad">
-              <h3>
-                <Icon size={18} />
-                {group}
-              </h3>
-              {items.map(([name, l]) => (
-                <div data-skill={l}>
-                  {name}
-                  <span class="badge">{levels[Number(l)]}</span>
-                </div>
-              ))}
+      <div class="skill-tools">
+        <span id="skill-total" role="status"></span>
+        <button type="button" id="toggle-skills" aria-controls="skill-list">Expand all</button>
+      </div>
+      <div class="grid skills" id="skill-list">
+        {Object.entries(skills).map(([group,items],i)=>{
+          const Icon=[CodeXml,Layers,Database,BookOpen,ShieldCheck,CodeXml,Layers,Database,ShieldCheck][i] || BookOpen;
+          return <div class="card skill-group">
+            <h3>
+              <button type="button" class="group-toggle" aria-expanded="false" aria-controls={"skills-"+i}>
+                <Icon size={19} aria-hidden="true"/>
+                <span>{group}</span>
+                <span class="group-count">{items.length}</span>
+                <span class="sign" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="skill-panel" id={"skills-"+i} aria-hidden="true">
+              <div><div class="skill-rows">
+                {items.map(([name,l])=><div data-skill={l}>{name}<span class="badge">{levels[Number(l)]}</span></div>)}
+              </div></div>
             </div>
-          );
+          </div>
         })}
       </div>
-      <button class="btn outline" id="allskills" aria-expanded="false">
-        View All Skills
-      </button>
     </section>
     <section id="education">
       <div class="label">{posts.length ? '06' : '05'} / Education</div>
@@ -273,7 +273,7 @@ const posts = await notes(),
         <div>
           <small>{ed.location}</small>
           <br />
-          <small>{ed.dates}</small>
+          <small>{ed.dates.replace(/\bMar(?:ch)? 2029\b/, "May 2029")}</small>
         </div>
       </div>
     </section>
@@ -476,55 +476,96 @@ const posts = await notes(),
       btn.disabled = false;
     }
   };
-  const smallSkills = window.matchMedia("(max-width:740px)");
-  smallSkills.addEventListener("change", renderSkills);
-  const levels = document.querySelectorAll<HTMLButtonElement>("#levels button");
-  const all = document.querySelector<HTMLButtonElement>("#allskills")!;
-  let expanded = false,
-    level = "-1";
-  function renderSkills() {
-    document
-      .querySelectorAll<HTMLElement>("[data-skill]")
-      .forEach(
-        (el) => (el.hidden = level !== "-1" && el.dataset.skill !== level),
-      );
-    document
-      .querySelectorAll<HTMLElement>(".skills .card")
-      .forEach(
-        (card, i) =>
-          (card.hidden =
-            level === "-1"
-              ? !expanded && i > (smallSkills.matches ? 1 : 2)
-              : !card.querySelector("[data-skill]:not([hidden])")),
-      );
-    all.hidden = level !== "-1";
-    all.textContent = expanded ? "Show fewer skills" : "View All Skills";
-    all.setAttribute("aria-expanded", String(expanded));
+  const filters = document.querySelectorAll<HTMLButtonElement>("#levels button");
+  const toggle = document.querySelector<HTMLButtonElement>("#toggle-skills")!;
+  const groups = Array.from(document.querySelectorAll<HTMLElement>(".skill-group")).map(card => ({
+    card, button:card.querySelector<HTMLButtonElement>(".group-toggle")!,
+    panel:card.querySelector<HTMLElement>(".skill-panel")!,
+    count:card.querySelector<HTMLElement>(".group-count")!,
+    rows:Array.from(card.querySelectorAll<HTMLElement>("[data-skill]"))
+  }));
+  type Group = (typeof groups)[number];
+  const isOpen = (g:Group) => g.button.getAttribute("aria-expanded")==="true";
+  function setOpen(g:Group,open:boolean){
+    g.button.setAttribute("aria-expanded",String(open));
+    g.panel.setAttribute("aria-hidden",String(!open));
   }
-  levels.forEach(
-    (b) =>
-      (b.onclick = () => {
-        levels.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-        level = b.dataset.level!;
-        renderSkills();
-      }),
-  );
-  all.onclick = () => {
-    expanded = !expanded;
-    renderSkills();
-    if (!expanded) document.querySelector("#skills")!.scrollIntoView();
+  const visibleGroups=()=>groups.filter(g=>!g.card.hidden);
+  const syncToggle=()=>{
+    const shown=visibleGroups();
+    toggle.hidden=!shown.length;
+    toggle.textContent=shown.every(isOpen)?"Collapse all":"Expand all";
   };
-  renderSkills();
+  groups.forEach(g=>g.button.onclick=()=>{setOpen(g,!isOpen(g));syncToggle()});
+  toggle.onclick=()=>{
+    const shown=visibleGroups();
+    const open=!shown.every(isOpen);
+    shown.forEach(g=>setOpen(g,open));
+    syncToggle();
+  };
+  function selectLevel(level:string){
+    filters.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.level===level)));
+    let total=0;
+    groups.forEach(g=>{
+      g.rows.forEach(r=>r.hidden=level!=="-1"&&r.dataset.skill!==level);
+      const count=g.rows.filter(r=>!r.hidden).length;
+      g.card.hidden=count===0;
+      g.count.textContent=String(count);
+      total+=count;
+      setOpen(g,level!=="-1"&&count>0);
+    });
+    document.querySelector("#skill-total")!.textContent=total+(total===1?" skill":" skills");
+    syncToggle();
+  }
+  filters.forEach(b=>b.onclick=()=>selectLevel(b.dataset.level!));
+  selectLevel("-1");
 </script>
 
 <style is:global>
+  .credential-strip {display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px 1px 12px;scrollbar-width:thin}
+  .credential-strip .credential {display:flex;flex-direction:column;gap:12px;flex:1 0 max(245px,calc((100% - 32px)/3));padding:20px;scroll-snap-align:start}
+  .credential-top,.skill-tools {display:flex;align-items:center;justify-content:space-between;color:var(--accent)}
+  .credential h3 {font-size:19px;line-height:1.25;letter-spacing:-.02em}
+  .credential small {margin-top:auto;color:var(--sub)}
+  .skill-tools {margin:4px 0 12px;font-size:14px;color:var(--sub)}
+  #toggle-skills {font-weight:600;color:var(--accent);min-height:44px;padding-inline:8px}
+  #skill-list {align-items:start;gap:13px}
+  #skill-list .skill-group {grid-column:auto;min-width:0}
+  #skill-list h3 {display:block;margin:0}
+  .group-toggle {display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;width:100%;padding:14px 16px;min-height:82px;text-align:left;line-height:1.28;font-size:16px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+  .group-toggle:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+  .group-toggle[aria-expanded=true],.group-toggle:hover {background:var(--soft)}
+  .group-count {font-size:13px;font-weight:500;color:var(--sub);font-variant-numeric:tabular-nums}
+  .sign {position:relative;width:14px;height:14px;color:var(--accent)}
+  .sign:before,.sign:after {content:"";position:absolute;top:6px;left:0;width:14px;height:2px;background:currentColor}
+  [aria-expanded=false]>.sign:after {transform:rotate(90deg)}
+  .skill-panel {display:grid;grid-template-rows:1fr}
+  .skill-panel[aria-hidden=true] {grid-template-rows:0fr;visibility:hidden}
+  .skill-panel>div {min-height:0;overflow:hidden}
+  .skill-rows {padding:6px 15px}
+  #skill-list [data-skill] {display:flex;margin:0;padding:9px 0;overflow-wrap:anywhere}
+  #skill-list [data-skill]:not(:last-child){border-bottom:1px solid var(--line)}
+  @media(prefers-reduced-motion:no-preference){
+    .skill-panel {transition:grid-template-rows .22s ease, visibility .22s}
+    .sign:after {transition:transform .18s}
+  }
+  @media(max-width:740px){
+    main .hero .portrait {display:none}
+    main .hero figure {max-width:none}
+    main .hero figcaption {margin-top:0}
+    main #experience .compact-toggle {margin-top:18px}
+    .credential-strip {gap:12px}
+    .credential-strip .credential {flex:0 0 min(87%,340px);padding:16px}
+    #skill-list {gap:9px}
+    .group-toggle {min-height:58px;font-size:15px;padding:13px;gap:9px}
+  }
+
   @media screen and (max-width:740px) {
     main .hero {padding:24px 0;gap:18px}
     main .hero h1 {font-size:clamp(44px,11.6vw,62px);margin-bottom:12px}
     main .hero .role {font-size:17px}
     main .hero p, main #contact p, main .bio p {line-height:1.5;margin:10px 0 14px}
     main .hero .socials, main #contact .socials {margin-top:14px}
-    main .hero figure {max-width:300px}
     main .portrait img {aspect-ratio:2.1;object-position:50% 38%}
     main figcaption {margin-top:15px}
     main .philosophy {font-size:23px;padding:20px 1%}
